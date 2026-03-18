@@ -1,0 +1,199 @@
+# sl-fuel-checker-<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SL Fuel Pass Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #f59e0b;
+    --accent2: #ef4444;
+    --green: #10b981;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    background-image: radial-gradient(ellipse at 20% 20%, #1a2a4a22 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, #2a1a1a22 0%, transparent 60%);
+  }
+  header { text-align: center; margin-bottom: 32px; animation: fadeDown 0.6s ease both; }
+  .flag-bar { display: flex; justify-content: center; gap: 4px; margin-bottom: 12px; }
+  .flag-stripe { width: 10px; height: 32px; border-radius: 2px; }
+  .stripe-orange { background: #ff7200; }
+  .stripe-green { background: #009e49; }
+  .stripe-maroon { background: #8d153a; width: 28px; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 0.85rem; font-family: var(--mono); margin-top: 6px; }
+  .main-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; width: 100%; max-width: 480px; animation: fadeUp 0.6s 0.1s ease both; }
+  .section-label { font-size: 0.7rem; font-family: var(--mono); color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  input[type="text"] { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--mono); font-size: 1.1rem; padding: 12px 16px; letter-spacing: 0.08em; outline: none; transition: border-color 0.2s; text-transform: uppercase; }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--muted); text-transform: none; }
+  button.check-btn { background: var(--accent); color: #000; border: none; border-radius: 10px; font-family: var(--font); font-weight: 800; font-size: 0.9rem; padding: 12px 20px; cursor: pointer; transition: transform 0.15s, background 0.15s; white-space: nowrap; }
+  button.check-btn:hover { background: #fbbf24; transform: scale(1.03); }
+  button.check-btn:active { transform: scale(0.98); }
+  .result-box { border-radius: 14px; padding: 20px; margin-top: 4px; display: none; animation: pop 0.3s ease both; }
+  .result-box.can-fuel { background: #0d2b1f; border: 1px solid #10b98140; }
+  .result-box.cannot-fuel { background: #2b0d0d; border: 1px solid #ef444440; }
+  .result-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .result-icon { font-size: 1.4rem; }
+  .result-detail { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+  .result-detail strong { color: var(--text); }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .today-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .today-date { font-size: 0.85rem; font-family: var(--mono); color: var(--muted); }
+  .today-date strong { display: block; font-size: 1rem; color: var(--text); }
+  .day-type-badge { font-size: 0.75rem; font-family: var(--mono); font-weight: 500; padding: 4px 10px; border-radius: 20px; }
+  .even-day { background: #1a3a5c; color: #60a5fa; }
+  .odd-day { background: #3a1a5c; color: #c084fc; }
+  .quota-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quota-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .quota-vehicle { font-size: 0.7rem; font-family: var(--mono); color: var(--muted); margin-bottom: 4px; }
+  .quota-litres { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+  .quota-litres span { font-size: 0.7rem; font-weight: 400; color: var(--muted); font-family: var(--mono); }
+  .qr-notice { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px; margin-top: 20px; font-size: 0.8rem; font-family: var(--mono); color: var(--muted); line-height: 1.6; }
+  .qr-notice strong { color: var(--accent); }
+  .qr-notice a { color: var(--accent); text-decoration: none; }
+  .qr-notice a:hover { text-decoration: underline; }
+  .whatsapp-help { background: #0d2b1f; border: 1px solid #10b98130; border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 0.78rem; font-family: var(--mono); color: #10b981; display: flex; gap: 8px; align-items: flex-start; }
+  footer { margin-top: 28px; font-size: 0.72rem; font-family: var(--mono); color: var(--muted); text-align: center; line-height: 1.6; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="flag-bar">
+    <div class="flag-stripe stripe-orange"></div>
+    <div class="flag-stripe stripe-green"></div>
+    <div class="flag-stripe stripe-maroon"></div>
+  </div>
+  <h1>Sri Lanka<br><span>Fuel Checker</span></h1>
+  <div class="subtitle">QR Code System — Active from March 15, 2026</div>
+</header>
+<div class="main-card">
+  <div class="section-label">Today's Date</div>
+  <div class="today-info">
+    <div class="today-date">
+      <strong id="todayDateStr">—</strong>
+      <span id="todayDayName">—</span>
+    </div>
+    <div id="dayTypeBadge" class="day-type-badge">—</div>
+  </div>
+  <div class="section-label">Check Your Number Plate</div>
+  <div class="input-row">
+    <input type="text" id="plateInput" placeholder="e.g. CAB-1234 or WP ABC-1234" maxlength="15" />
+    <button class="check-btn" onclick="checkPlate()">Check</button>
+  </div>
+  <div id="resultBox" class="result-box">
+    <div class="result-title">
+      <span class="result-icon" id="resultIcon"></span>
+      <span id="resultTitle"></span>
+    </div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="section-label">Weekly Fuel Quota</div>
+  <div class="quota-grid">
+    <div class="quota-item"><div class="quota-vehicle">🏍 Motorcycle</div><div class="quota-litres">5 <span>litres/week</span></div></div>
+    <div class="quota-item"><div class="quota-vehicle">🚗 Car / Three-Wheeler</div><div class="quota-litres">15 <span>litres/week</span></div></div>
+    <div class="quota-item"><div class="quota-vehicle">🚐 Van</div><div class="quota-litres">40 <span>litres/week</span></div></div>
+    <div class="quota-item"><div class="quota-vehicle">🚌 Bus</div><div class="quota-litres">60 <span>litres/week</span></div></div>
+    <div class="quota-item"><div class="quota-vehicle">🚛 Motor Lorry</div><div class="quota-litres">200 <span>litres/week</span></div></div>
+    <div class="quota-item" style="background: #1a2a1a; border-color: #10b98130;"><div class="quota-vehicle">🔄 Quota Resets</div><div class="quota-litres" style="font-size:0.9rem; color: var(--green);">Every Sunday <span>midnight</span></div></div>
+  </div>
+  <div class="qr-notice">
+    <strong>⚠ QR Code Required</strong><br>
+    No fuel is issued without a valid QR code. Register at<br>
+    <a href="https://fuelpass.gov.lk" target="_blank">fuelpass.gov.lk</a>
+  </div>
+  <div class="whatsapp-help">
+    <span>📲</span>
+    <span>WhatsApp help: <strong>076 000 1919</strong> — Send your vehicle number</span>
+  </div>
+</div>
+<footer>
+  Based on Ministry of Energy announcement — March 15, 2026<br>
+  Always verify at <strong>fuelpass.gov.lk</strong>
+</footer>
+<script>
+  function getSriLankaDate() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + 5.5 * 3600000);
+  }
+  function init() {
+    const d = getSriLankaDate();
+    const dayNum = d.getDate();
+    const isEven = dayNum % 2 === 0;
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    document.getElementById('todayDateStr').textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    document.getElementById('todayDayName').textContent = `Day ${dayNum} — ${isEven ? 'Even' : 'Odd'} Day`;
+    const badge = document.getElementById('dayTypeBadge');
+    badge.textContent = isEven ? 'EVEN DAY' : 'ODD DAY';
+    badge.className = 'day-type-badge ' + (isEven ? 'even-day' : 'odd-day');
+  }
+  function getLastDigit(plate) {
+    const digits = plate.replace(/\D/g, '');
+    return digits.length ? parseInt(digits[digits.length - 1]) : null;
+  }
+  function checkPlate() {
+    const plate = document.getElementById('plateInput').value.trim();
+    const resultBox = document.getElementById('resultBox');
+    if (!plate) { resultBox.style.display = 'none'; return; }
+    const lastDigit = getLastDigit(plate);
+    if (lastDigit === null) {
+      resultBox.className = 'result-box cannot-fuel';
+      resultBox.style.display = 'block';
+      document.getElementById('resultIcon').textContent = '⚠️';
+      document.getElementById('resultTitle').textContent = 'Invalid Plate Number';
+      document.getElementById('resultDetail').innerHTML = 'Please enter a valid plate like <strong>CAB-1234</strong>.';
+      return;
+    }
+    const d = getSriLankaDate();
+    const isEvenDay = d.getDate() % 2 === 0;
+    const isEvenPlate = lastDigit % 2 === 0;
+    const canFuel = (isEvenDay && isEvenPlate) || (!isEvenDay && !isEvenPlate);
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if (canFuel) {
+      resultBox.className = 'result-box can-fuel';
+      document.getElementById('resultIcon').textContent = '✅';
+      document.getElementById('resultTitle').innerHTML = '<span style="color:#10b981">You CAN get fuel today</span>';
+      document.getElementById('resultDetail').innerHTML = `Plate ends in <strong>${lastDigit}</strong> (${isEvenPlate?'even':'odd'}) — today is <strong>${isEvenDay?'even':'odd'}-numbered</strong> (${d.getDate()} ${months[d.getMonth()]}).<br><br>Bring your <strong>QR code</strong> from fuelpass.gov.lk`;
+    } else {
+      let nextDate = new Date(d);
+      nextDate.setDate(nextDate.getDate() + 1);
+      while ((nextDate.getDate() % 2 === 0) !== isEvenPlate) nextDate.setDate(nextDate.getDate() + 1);
+      const days2 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      resultBox.className = 'result-box cannot-fuel';
+      document.getElementById('resultIcon').textContent = '🚫';
+      document.getElementById('resultTitle').innerHTML = '<span style="color:#ef4444">Cannot get fuel today</span>';
+      document.getElementById('resultDetail').innerHTML = `Plate ends in <strong>${lastDigit}</strong> (${isEvenPlate?'even':'odd'}) — today is <strong>${isEvenDay?'even':'odd'}-numbered</strong>.<br><br>⏭ <strong>Next eligible: ${days2[nextDate.getDay()]}, ${nextDate.getDate()} ${months[nextDate.getMonth()]}</strong><br><br>Have your <strong>QR code</strong> ready at fuelpass.gov.lk`;
+    }
+    resultBox.style.display = 'block';
+  }
+  document.getElementById('plateInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkPlate(); });
+  init();
+</script>
+</body>
+</html>
